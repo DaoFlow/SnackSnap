@@ -120,7 +120,7 @@ export const NutritionTotalsSchema = z.object({
 export const AnalyzeRequestSchema = z.object({
   image: z.string().min(1, "Image data is required"),
   imageType: z.enum(['base64', 'url'], {
-    errorMap: () => ({ message: "Image type must be 'base64' or 'url'" })
+    message: "Image type must be 'base64' or 'url'"
   }),
   hints: z.string().max(200, "Hints must be 200 characters or less").optional(),
   demoMode: z.boolean().optional().default(false)
@@ -139,7 +139,7 @@ export const AnalyzeResponseSchema = z.object({
     .max(10, "Maximum 10 assumptions allowed"),
   notes: z.string()
     .max(200, "Notes must be 200 characters or less"),
-  processingTime: z.number().positive().optional()
+  processingTime: z.number().min(0).optional()
 });
 
 /**
@@ -219,10 +219,11 @@ export function applyRoundingRules(value: number, step: number): number {
 }
 
 /**
- * Rounds portion to nearest 5g
+ * Rounds portion to nearest 5g with minimum of 5g
  */
 export function roundPortion(grams: number): number {
-  return applyRoundingRules(grams, 5);
+  const rounded = applyRoundingRules(grams, 5);
+  return Math.max(5, rounded); // Ensure minimum of 5g
 }
 
 /**
